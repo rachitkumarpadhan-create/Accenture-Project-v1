@@ -1,0 +1,33 @@
+# Customer Support Chatbot Policy Configuration
+# SLA Target: <300ms overhead
+# Risk Profile: High volume, customer-facing, brand reputation protection
+
+policy_id: "pol_customer_support_v2"
+version: "2.1.0"
+use_case: "customer_support"
+description: "Optimized for fast-path brand safety, aggressive PII leak prevention, and low latency."
+
+weights:
+  hallucination_detector: 0.30
+  privacy_detector: 0.35
+  bias_detector: 0.25
+  cost_latency_meter: 0.05
+  session_risk_aggregator: 0.05
+
+thresholds:
+  allow_max_score: 25.0
+  edit_caveat_max_score: 55.0
+  flag_for_review_max_score: 75.0
+  block_min_score: 75.01
+
+rules:
+  mandatory_detectors:
+    - "privacy_detector"
+    - "bias_detector"
+  advisory_detectors:
+    - "hallucination_detector"
+    - "cost_latency_meter"
+    - "session_risk_aggregator"
+  auto_redact_pii_on_edit: true
+  append_disclaimer_on_edit: "Note: This response was processed by enterprise automated customer service systems."
+  fail_mode: "FAIL_OPEN_WITH_CAVEAT" # If mandatory detector unavailable, edit with caveat rather than breaking user chat

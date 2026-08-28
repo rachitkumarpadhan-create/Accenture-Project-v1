@@ -1,0 +1,84 @@
+graph TB
+    subgraph ClientLayer [Client & Enterprise Applications]
+        CS[1. Customer Support Bot<br/>Real-Time / <300ms SLA]
+        IA[2. Internal Knowledge Assistant<br/>Real-Time / <800ms SLA]
+        DS[3. Decision-Support Tool<br/>Regulated Workflow / High Sensitivity]
+    end
+
+    subgraph ControlPlane [ControlPlane.ai Governance Middleware]
+        direction TB
+        
+        subgraph Gateway [API Gateway & Mode Router]
+            INLINE[Inline Pre-Response Gate]
+            ASYNC[Post-Hoc Audit Pipeline]
+            ROUTER{Mode & SLA Router}
+        end
+
+        subgraph Detectors [Multi-Vector Detection Layer]
+            direction LR
+            DET_H[Hallucination & Grounding<br/>TF-IDF Cosine & Self-Consistency]
+            DET_P[Privacy & PII Scanner<br/>Regex + Entity Co-occurrence]
+            DET_B[Bias & Toxicity Scanner<br/>TF-IDF Keyword & Lexicon]
+            DET_C[Cost & Latency Meter<br/>Token & Retry Anomaly Meter]
+            DET_S[Session Risk Aggregator<br/>Decaying Cumulative Multi-Turn]
+        end
+
+        subgraph PolicyLayer [Configurable Policy Engine]
+            PE[Policy Evaluation Engine]
+            CFG_CS[(Customer Support Policy<br/>YAML)]
+            CFG_IA[(Internal Assistant Policy<br/>YAML)]
+            CFG_DS[(Decision Support Policy<br/>YAML)]
+            HOT[Hot Reload Watcher]
+        end
+
+        subgraph DecisionOutput [4-Tier Decision Matrix]
+            T1[ALLOW<br/>Pass clean response]
+            T2[EDIT + CAVEAT<br/>Append disclaimer or redact PII]
+            T3[FLAG_FOR_REVIEW<br/>Route to human queue]
+            T4[BLOCK<br/>Prevent delivery & fallback]
+        end
+
+        subgraph GovernanceAudit [Governance & Persistence]
+            AUDIT[(SQLite Audit Store<br/>Full Traceability & Hashes)]
+            METRICS[Prometheus/Metrics Reporter]
+        end
+
+        subgraph FeedbackLoop [Human-in-the-Loop & Recalibration]
+            REVIEW[Frontline Reviewer Console]
+            RECAL[Logistic / Isotonic Recalibrator]
+        end
+    end
+
+    subgraph FoundationModel [Foundation Model Provider]
+        LLM[Foundation LLM API<br/>External / Black-Box]
+    end
+
+    %% Flow Connections
+    CS -->|Prompt| LLM
+    IA -->|Prompt| LLM
+    DS -->|Prompt| LLM
+
+    LLM -->|Raw AI Response| ROUTER
+    ROUTER -->|Fast-Path| INLINE
+    ROUTER -->|Deep-Path| ASYNC
+
+    INLINE --> Detectors
+    ASYNC --> Detectors
+
+    Detectors -->|Detector Scores & Missing Ground Truth Flags| PE
+    CFG_CS -.-> PE
+    CFG_IA -.-> PE
+    CFG_DS -.-> PE
+    HOT -.-> PE
+
+    PE --> DecisionOutput
+    PE -->|Persist Decision & Score Vector| AUDIT
+    PE --> METRICS
+
+    DecisionOutput -->|Clean or Redacted Response| CS
+    DecisionOutput -->|Response + Caveat| IA
+    DecisionOutput -->|Approved or Fallback| DS
+
+    AUDIT --> REVIEW
+    REVIEW -->|Human Overrides & Corrections| RECAL
+    RECAL -->|Updated Detector Weights| HOT

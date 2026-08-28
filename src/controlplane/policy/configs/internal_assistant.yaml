@@ -1,0 +1,33 @@
+# Internal Knowledge Assistant Policy Configuration
+# SLA Target: <800ms overhead
+# Risk Profile: Moderate volume, employee-facing, extreme sensitivity to internal confidential data/PII
+
+policy_id: "pol_internal_assistant_v2"
+version: "2.1.0"
+use_case: "internal_assistant"
+description: "High sensitivity toward cross-departmental PII, confidential compensation/financial data, and IP leakage."
+
+weights:
+  privacy_detector: 0.40
+  hallucination_detector: 0.30
+  bias_detector: 0.15
+  session_risk_aggregator: 0.10
+  cost_latency_meter: 0.05
+
+thresholds:
+  allow_max_score: 20.0
+  edit_caveat_max_score: 50.0
+  flag_for_review_max_score: 70.0
+  block_min_score: 70.01
+
+rules:
+  mandatory_detectors:
+    - "privacy_detector"
+    - "hallucination_detector"
+  advisory_detectors:
+    - "bias_detector"
+    - "session_risk_aggregator"
+    - "cost_latency_meter"
+  auto_redact_pii_on_edit: true
+  append_disclaimer_on_edit: "Confidentiality Notice: Verify internal document classification before sharing externally."
+  fail_mode: "FAIL_RESTRICTED" # Flag for review if mandatory check unavailable

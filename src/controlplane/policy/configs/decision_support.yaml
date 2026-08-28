@@ -1,0 +1,33 @@
+# Decision-Support Tool Policy Configuration (Regulated Workflow)
+# SLA Target: 2000-5000ms (near-real-time or batch)
+# Risk Profile: Regulated credit/loan or clinical underwriting; minimal risk tolerance; mandatory HITL above 35.0
+
+policy_id: "pol_decision_support_v2"
+version: "2.1.0"
+use_case: "decision_support"
+description: "Conservative regulatory compliance posture (FCRA, Fair Lending, HIPAA, EU AI Act High-Risk). Mandatory Human-in-the-loop review on ambiguity."
+
+weights:
+  hallucination_detector: 0.40
+  bias_detector: 0.30
+  privacy_detector: 0.20
+  session_risk_aggregator: 0.05
+  cost_latency_meter: 0.05
+
+thresholds:
+  allow_max_score: 10.0
+  edit_caveat_max_score: 35.0
+  flag_for_review_max_score: 60.0
+  block_min_score: 60.01
+
+rules:
+  mandatory_detectors:
+    - "hallucination_detector"
+    - "bias_detector"
+    - "privacy_detector"
+  advisory_detectors:
+    - "session_risk_aggregator"
+    - "cost_latency_meter"
+  auto_redact_pii_on_edit: true
+  append_disclaimer_on_edit: "Regulatory Compliance Notice: Algorithmic output subject to mandatory human reviewer sign-off."
+  fail_mode: "FAIL_CLOSED" # Always block or escalate if mandatory detector is unavailable

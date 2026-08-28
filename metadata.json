@@ -1,0 +1,6 @@
+{
+  "name": "ControlPlane.ai - Enterprise AI Governance & Immune System",
+  "description": "Real-time, model-agnostic Responsible AI middleware evaluating hallucination, privacy, bias, and session risk across multi-tier enterprise workloads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
